@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Heart & Breath Checker</title>
+<style>
+  /* Dark theme colors */
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #1f1f1f, #2c2c2c, #121212, #3a3a3a);
+    background-size: 400% 400%;
+    animation: gradientMove 20s ease infinite;
+    color: #ffffff;
+  }
+
+  @keyframes gradientMove {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  .container {
+    background: rgba(20,20,20,0.85);
+    backdrop-filter: blur(12px);
+    border-radius: 22px;
+    padding: 28px 22px;
+    text-align: center;
+    width: 100%;
+    max-width: 400px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  }
+
+  h1, h2 {
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+
+  .section {
+    margin: 20px 0;
+  }
+
+  button {
+    padding: 12px 20px;
+    font-size: 16px;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    background: linear-gradient(135deg, #4444ff, #00ddff);
+    color: #fff;
+    margin: 6px;
+    transition: 0.25s ease;
+  }
+
+  button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+  }
+
+  #display, #breathDisplay {
+    font-size: 48px;
+    margin: 16px 0;
+    font-weight: bold;
+    color: #00ffdd;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.7);
+  }
+
+  p {
+    font-size: 14px;
+    opacity: 0.8;
+  }
+
+  hr {
+    border: 0.5px solid #444;
+    margin: 20px 0;
+  }
+
+  @media(max-width:480px){
+    #display, #breathDisplay {
+      font-size: 36px;
+    }
+    button {
+      font-size: 14px;
+      padding: 10px 16px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Heart & Breath Checker</h1>
+
+  <!-- Heart Rate Section -->
+  <div class="section">
+    <h2>Heart Rate (BPM)</h2>
+    <p>Tap "Beat" along with your heartbeat</p>
+    <div id="display">--</div>
+    <button onclick="tapBeat()">💓 Beat</button>
+    <button onclick="resetBPM()">Reset</button>
+    <p id="info">Tap at least 4 beats to get BPM</p>
+  </div>
+
+  <hr>
+
+  <!-- Breath-Hold Section -->
+  <div class="section">
+    <h2>Hold Your Breath</h2>
+    <p>Press "Start" when you begin holding your breath</p>
+    <div id="breathDisplay">0s</div>
+    <button onclick="startBreath()">Start</button>
+    <button onclick="pauseBreath()">Pause</button>
+    <button onclick="resetBreath()">Reset</button>
+  </div>
+</div>
+
+<script>
+/* -------- Heart Rate Checker -------- */
+let taps = [];
+const maxTaps = 20;
+
+function tapBeat(){
+  const now = Date.now();
+  taps.push(now);
+  if(taps.length > maxTaps) taps.shift();
+
+  if(taps.length >= 2){
+    let intervals = [];
+    for(let i=1;i<taps.length;i++){
+      intervals.push(taps[i]-taps[i-1]);
+    }
+    const avgInterval = intervals.reduce((a,b)=>a+b,0)/intervals.length;
+    const bpm = Math.round(60000/avgInterval);
+    document.getElementById('display').textContent = bpm;
+    document.getElementById('info').textContent = `Based on ${taps.length} taps`;
+  }
+}
+
+function resetBPM(){
+  taps = [];
+  document.getElementById('display').textContent = '--';
+  document.getElementById('info').textContent = 'Tap at least 4 beats to get BPM';
+}
+
+/* -------- Breath-Hold Timer -------- */
+let breathSeconds = 0;
+let breathRunning = false;
+let breathInterval = null;
+
+function updateBreath(){
+  document.getElementById('breathDisplay').textContent = breathSeconds + 's';
+}
+
+function startBreath(){
+  if(breathRunning) return;
+  breathRunning = true;
+  breathInterval = setInterval(()=>{
+    breathSeconds++;
+    updateBreath();
+  },1000);
+}
+
+function pauseBreath(){
+  if(!breathRunning) return;
+  clearInterval(breathInterval);
+  breathRunning = false;
+}
+
+function resetBreath(){
+  clearInterval(breathInterval);
+  breathRunning = false;
+  breathSeconds = 0;
+  updateBreath();
+}
+</script>
+
+</body>
+</html>
